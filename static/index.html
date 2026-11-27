@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cliper — AI Viral 9:16 Shorts Studio</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">9:16</div>
+      <div>
+        <h1>Cliper Studio</h1>
+        <p>Long Video → Viral 9:16 Shorts with Auto English Captions</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="apiStatusPill" class="pill pill-muted">Checking OpenRouter...</span>
+      <button id="toggleApiPanelBtn" class="btn btn-ghost" type="button">
+        OpenRouter (NVIDIA) API
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Collapsible OpenRouter (NVIDIA) Config Drawer -->
+    <section id="apiPanel" class="card api-card hidden">
+      <div class="card-head">
+        <div>
+          <h2>OpenRouter (NVIDIA) Viral Picker Setup</h2>
+          <p class="sub">
+            Paste your OpenRouter API key to let NVIDIA Nemotron models pick the highest-retention viral hooks.
+            Don't have one yet? Grab a key at
+            <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>
+            (many NVIDIA Nemotron models have a <code>:free</code> tier). Without a key, Cliper still works using its built-in Local Smart Scorer!
+          </p>
+        </div>
+        <button id="closeApiPanelBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="apiKeyInput">OpenRouter API Key</label>
+          <div class="input-row">
+            <input id="apiKeyInput" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
+            <button id="toggleKeyVisBtn" class="btn btn-ghost btn-sm" type="button">Show</button>
+          </div>
+          <small id="savedKeyHint" class="hint">No key saved yet.</small>
+        </div>
+
+        <div class="field">
+          <label for="modelSelect">NVIDIA Model on OpenRouter</label>
+          <div class="input-row">
+            <select id="modelSelect"></select>
+            <button id="refreshModelsBtn" class="btn btn-ghost btn-sm" type="button" title="Fetch live NVIDIA models from OpenRouter">Refresh</button>
+          </div>
+          <input id="customModelInput" type="text" placeholder="Or type any OpenRouter model ID (optional)" style="margin-top: 8px;" />
+        </div>
+      </div>
+
+      <div class="api-actions">
+        <button id="testKeyBtn" class="btn btn-ghost" type="button">Test Key</button>
+        <button id="saveConfigBtn" class="btn btn-primary" type="button">Save Key & Model Locally</button>
+        <span id="apiFeedback" class="feedback"></span>
+      </div>
+    </section>
+
+    <!-- Upload + Settings Form -->
+    <section id="studioCard" class="card studio-card">
+      <form id="clipForm">
+        <!-- Drop Zone -->
+        <div id="dropZone" class="drop-zone">
+          <input id="videoInput" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.avi" hidden />
+          <div class="drop-icon">🎬</div>
+          <h2 id="dropTitle">Drop your video here or click to browse</h2>
+          <p id="dropSub">Supports MP4, MOV, MKV, WEBM — podcasts, interviews, tutorials, vlogs, gaming</p>
+          <button id="browseBtn" class="btn btn-primary" type="button">Choose Video File</button>
+        </div>
+
+        <!-- Settings Grid -->
+        <div class="settings-grid">
+          <!-- Clip Count -->
+          <div class="setting-box">
+            <label for="clipCountInput">How many viral shorts do you want?</label>
+            <div class="count-row">
+              <button type="button" class="step-btn" id="decClips">−</button>
+              <input id="clipCountInput" type="number" min="1" max="15" value="3" />
+              <button type="button" class="step-btn" id="incClips">+</button>
+            </div>
+            <div class="chip-row" id="clipCountPresets">
+              <button type="button" class="chip" data-val="1">1</button>
+              <button type="button" class="chip active" data-val="3">3</button>
+              <button type="button" class="chip" data-val="5">5</button>
+              <button type="button" class="chip" data-val="8">8</button>
+              <button type="button" class="chip" data-val="10">10</button>
+            </div>
+          </div>
+
+          <!-- Duration 10s to 30s -->
+          <div class="setting-box">
+            <label>Short Duration Window (10s – 30s)</label>
+            <div class="duration-row">
+              <div>
+                <span class="mini-label">Min (sec)</span>
+                <input id="minDurInput" type="number" min="10" max="30" step="1" value="10" />
+              </div>
+              <span class="dash">to</span>
+              <div>
+                <span class="mini-label">Max (sec)</span>
+                <input id="maxDurInput" type="number" min="10" max="30" step="1" value="30" />
+              </div>
+            </div>
+            <small class="hint">Every generated short is strictly kept between your min & max (10s–30s).</small>
+          </div>
+
+          <!-- 9:16 Framing -->
+          <div class="setting-box">
+            <label for="aspectSelect">9:16 Vertical Framing</label>
+            <select id="aspectSelect">
+              <option value="crop">Center Fill Crop (1080×1920 Full Screen)</option>
+              <option value="blur_pad">Full Frame + Blurred Background (Best for 16:9 / Slides)</option>
+            </select>
+            <small class="hint">Use Blur BG if your video has wide text/slides on the sides.</small>
+          </div>
+
+          <!-- Auto English Captions -->
+          <div class="setting-box">
+            <label for="captionStyleSelect">Auto English Captions</label>
+            <select id="captionStyleSelect">
+              <option value="viral_pop">Viral Pop (Bold Word-by-Word Highlight)</option>
+              <option value="clean_box">Clean Subtitle Box</option>
+              <option value="none">No Burned-In Captions (SRT only)</option>
+            </select>
+            <div class="sub-controls">
+              <select id="whisperSizeSelect" title="Transcription accuracy vs speed">
+                <option value="tiny" selected>Whisper Tiny (Fastest · Ready)</option>
+                <option value="base">Whisper Base (Balanced)</option>
+                <option value="small">Whisper Small (Most Accurate)</option>
+              </select>
+              <label class="checkbox-label">
+                <input id="translateCheck" type="checkbox" />
+                <span>Translate non-English audio → English</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Selection Engine -->
+          <div class="setting-box wide">
+            <label for="selectionModeSelect">Viral Clip Picker Engine</label>
+            <div class="engine-row">
+              <select id="selectionModeSelect">
+                <option value="auto">Auto (OpenRouter NVIDIA if key is set, else Local Smart Scorer)</option>
+                <option value="openrouter">OpenRouter NVIDIA AI Only</option>
+                <option value="local">Local Smart Scorer Only (Offline / No API needed)</option>
+              </select>
+              <button id="inlineApiBtn" class="btn btn-ghost btn-sm" type="button">Configure Key / Model</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button id="generateBtn" class="btn btn-primary btn-lg" type="submit" disabled>
+            Generate Viral 9:16 Shorts
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Progress Section -->
+    <section id="progressCard" class="card progress-card hidden">
+      <div class="progress-head">
+        <div>
+          <h2 id="progressTitle">Processing your video...</h2>
+          <p id="progressMessage" class="sub">Starting pipeline...</p>
+        </div>
+        <span id="progressPct" class="pct-badge">0%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+      </div>
+      <div class="stage-steps">
+        <span class="stage" data-stage="upload">1. Upload</span>
+        <span class="stage" data-stage="transcribe">2. English Captions</span>
+        <span class="stage" data-stage="analyze">3. Viral Moment AI</span>
+        <span class="stage" data-stage="render">4. 9:16 Render</span>
+      </div>
+    </section>
+
+    <!-- Warning / Error Banner -->
+    <div id="bannerAlert" class="alert hidden"></div>
+
+    <!-- Results Grid -->
+    <section id="resultsSection" class="results-section hidden">
+      <div class="results-head">
+        <div>
+          <h2>Your Viral 9:16 Shorts</h2>
+          <p id="resultsSummary" class="sub"></p>
+        </div>
+        <div class="results-actions">
+          <a id="downloadAllBtn" class="btn btn-primary" href="#" download>Download All (.ZIP)</a>
+          <button id="newVideoBtn" class="btn btn-ghost" type="button">Process Another Video</button>
+        </div>
+      </div>
+
+      <div id="clipsGrid" class="clips-grid"></div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

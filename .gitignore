@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/uploads/
+data/outputs/
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.ass
+*.srt
+*.zip
